@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <script src="../assets/js/auth.js"></script>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toolkit — ThreadGuard</title>
+  <meta name="description" content="All security tools in one place — password, hash, QR, URL encoding and more.">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
+  <link rel="stylesheet" href="../assets/css/sidebar.css">
+  <link rel="stylesheet" href="../assets/css/navbar.css">
+  <link rel="stylesheet" href="../assets/css/cards.css">
+  <link rel="stylesheet" href="../assets/css/toolkit.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+<div class="app-wrapper">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-content">
+    <nav class="navbar" id="navbar"></nav>
+    <main class="page-content">
+      <div class="page-header">
+        <h1><span class="header-icon">🔧</span> Security Toolkit</h1>
+        <p>A comprehensive set of cybersecurity tools at your fingertips.</p>
+      </div>
+
+      <div class="toolkit-category">
+        <div class="toolkit-category-header">
+          <div class="toolkit-category-icon" style="background:rgba(0,255,65,0.1)">🔐</div>
+          <div class="toolkit-category-title">Password Security</div>
+          <div class="toolkit-category-count">3 tools</div>
+        </div>
+        <div class="tools-grid">
+          <a href="../toolkit/password-generator.html" class="tool-card green">
+            <div class="tool-card-icon">🎲</div>
+            <div class="tool-card-title">Password Generator</div>
+            <div class="tool-card-desc">Generate cryptographically secure passwords with custom length, character sets, and complexity rules.</div>
+            <div class="tool-card-arrow">→</div>
+          </a>
+          <a href="../toolkit/password-checker.html" class="tool-card green">
+            <div class="tool-card-icon">🔐</div>
+            <div class="tool-card-title">Password Checker</div>
+            <div class="tool-card-desc">Test the strength of any password with detailed analysis, crack time estimation, and security recommendations.</div>
+            <div class="tool-card-arrow">→</div>
+          </a>
+          <a href="../toolkit/algo-password.html" class="tool-card green">
+            <div class="tool-card-icon">🧠</div>
+            <div class="tool-card-title">Algo Password Generator</div>
+            <div class="tool-card-desc">Build your own algorithm to generate memorable yet secure passwords. Instantly check the strength of your output.</div>
+            <div class="tool-card-arrow">→</div>
+          </a>
+        </div>
+      </div>
+
+      <div class="toolkit-category">
+        <div class="toolkit-category-header">
+          <div class="toolkit-category-icon" style="background:rgba(0,212,255,0.1)">🔢</div>
+          <div class="toolkit-category-title">Encoding & Hashing</div>
+          <div class="toolkit-category-count">1 tool</div>
+        </div>
+        <div class="tools-grid">
+          <a href="../toolkit/hash-generator.html" class="tool-card blue">
+            <div class="tool-card-icon">#️⃣</div>
+            <div class="tool-card-title">Hash Generator</div>
+            <div class="tool-card-desc">Generate cryptographic hashes using MD5, SHA-1, SHA-256, and SHA-512 algorithms instantly.</div>
+            <div class="tool-card-arrow">→</div>
+          </a>
+
+        </div>
+      </div>
+
+      <div class="toolkit-category">
+        <div class="toolkit-category-header">
+          <div class="toolkit-category-icon" style="background:rgba(168,85,247,0.1)">🎯</div>
+          <div class="toolkit-category-title">Generation Tools</div>
+          <div class="toolkit-category-count">1 tool</div>
+        </div>
+        <div class="tools-grid">
+          <a href="../toolkit/qr-generator.html" class="tool-card purple">
+            <div class="tool-card-icon">📱</div>
+            <div class="tool-card-title">QR Code Generator</div>
+            <div class="tool-card-desc">Generate QR codes for any text, URL, or data. Download as PNG with custom styling options.</div>
+            <div class="tool-card-arrow">→</div>
+          </a>
+
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<div id="toast-container"></div>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/storage.js"></script>
+<script src="../assets/js/theme.js"></script>
+<script src="../assets/js/notifications.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <script src="../assets/js/auth.js"></script>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hash Generator — ThreadGuard</title>
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
+  <link rel="stylesheet" href="../assets/css/sidebar.css">
+  <link rel="stylesheet" href="../assets/css/navbar.css">
+  <link rel="stylesheet" href="../assets/css/cards.css">
+  <link rel="stylesheet" href="../assets/css/toolkit.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+<div class="app-wrapper">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-content">
+    <nav class="navbar" id="navbar"></nav>
+    <main class="page-content">
+      <div class="page-header">
+        <h1><span class="header-icon">#️⃣</span> Hash Generator</h1>
+        <p>Generate cryptographic hashes from text using various algorithms.</p>
+      </div>
+      
+      <div class="tool-layout single">
+        <div class="card mb-16">
+          <div class="card-header"><span class="card-title">Input Text</span></div>
+          <textarea id="hash-input" class="form-control mb-16" placeholder="Enter text to hash..." style="min-height: 150px;"></textarea>
+          
+          <div class="form-group mb-16">
+            <label class="form-label">Algorithm</label>
+            <div class="algo-tabs" id="algo-selector">
+              <button class="algo-tab active" data-algo="SHA-256">SHA-256</button>
+              <button class="algo-tab" data-algo="SHA-384">SHA-384</button>
+              <button class="algo-tab" data-algo="SHA-512">SHA-512</button>
+              <button class="algo-tab" data-algo="SHA-1">SHA-1</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Hash Output</span></div>
+          <div class="token-display mb-16">
+            <div class="token-value" id="hash-output" style="min-height: 60px;"></div>
+            <button class="token-copy" id="copy-btn">📋 Copy</button>
+          </div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">
+            Note: Hashing is performed securely in your browser using the Web Crypto API. MD5 is not supported natively for security reasons.
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<div id="toast-container"></div>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/storage.js"></script>
+<script src="../assets/js/theme.js"></script>
+<script src="../assets/js/notifications.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const input = document.getElementById('hash-input');
+  const copyBtn = document.getElementById('copy-btn');
+  let currentAlgo = 'SHA-256';
+
+  const s = Storage.getSettings();
+  if (s.defaultHashAlgorithm) {
+    const btn = document.querySelector(`.algo-tab[data-algo="${s.defaultHashAlgorithm}"]`);
+    if (btn) {
+      document.querySelectorAll('.algo-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentAlgo = s.defaultHashAlgorithm;
+    }
+  }
+
+  document.querySelectorAll('.algo-tab').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      document.querySelectorAll('.algo-tab').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      currentAlgo = e.target.dataset.algo;
+      generateHash();
+    });
+  });
+
+  input.addEventListener('input', Utils.debounce(generateHash, 300));
+
+  copyBtn.addEventListener('click', () => {
+    const hash = document.getElementById('hash-output').textContent;
+    if (hash) {
+      Utils.copyToClipboard(hash);
+      NotifSystem.success('Hash copied to clipboard!');
+    }
+  });
+
+  async function generateHash() {
+    const text = input.value;
+    const output = document.getElementById('hash-output');
+    
+    if (!text) {
+      output.textContent = '';
+      return;
+    }
+
+    try {
+      const msgUint8 = new TextEncoder().encode(text);
+      const hashBuffer = await crypto.subtle.digest(currentAlgo, msgUint8);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      output.textContent = hashHex;
+      Storage.incrementStat('tools');
+    } catch (e) {
+      output.textContent = 'Error generating hash';
+      NotifSystem.error('Error generating hash: ' + e.message);
+    }
+  }
+});
+</script>
+</body>
+</html>

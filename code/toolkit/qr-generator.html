@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <script src="../assets/js/auth.js"></script>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Generator — ThreadGuard</title>
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
+  <link rel="stylesheet" href="../assets/css/sidebar.css">
+  <link rel="stylesheet" href="../assets/css/navbar.css">
+  <link rel="stylesheet" href="../assets/css/cards.css">
+  <link rel="stylesheet" href="../assets/css/toolkit.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+  <!-- Lightweight QR Code library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+<div class="app-wrapper">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-content">
+    <nav class="navbar" id="navbar"></nav>
+    <main class="page-content">
+      <div class="page-header">
+        <h1><span class="header-icon">📱</span> QR Generator</h1>
+        <p>Generate QR codes for URLs, text, Wi-Fi, and more.</p>
+      </div>
+      
+      <div class="tool-layout">
+        <div class="card mb-16">
+          <div class="card-header"><span class="card-title">Input Data</span></div>
+          <textarea id="qr-input" class="form-control mb-16" placeholder="Enter text or URL here..." style="min-height: 150px;"></textarea>
+          
+          <div class="form-group mb-16">
+            <label class="form-label">Size (px)</label>
+            <input type="number" id="qr-size" class="form-control" value="256" min="128" max="1024" step="32">
+          </div>
+          
+          <div style="display:flex; gap:10px;">
+             <button class="btn btn-primary" id="generate-btn" style="flex:1;justify-content:center;">Generate QR</button>
+          </div>
+        </div>
+
+        <div class="card mb-16" style="display:flex;flex-direction:column;align-items:center;">
+          <div class="card-header w-full"><span class="card-title">QR Code Output</span></div>
+          
+          <div id="qr-container" style="background:#fff; padding:20px; border-radius:12px; margin:20px 0; min-width:200px; min-height:200px; max-width:100%; box-sizing:border-box; display:flex; align-items:center; justify-content:center;">
+            <div id="qrcode"></div>
+          </div>
+          
+          <button class="btn btn-secondary w-full" id="download-btn" style="justify-content: center; max-width:296px;">⬇️ Download PNG</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<div id="toast-container"></div>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/storage.js"></script>
+<script src="../assets/js/theme.js"></script>
+<script src="../assets/js/notifications.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const input = document.getElementById('qr-input');
+  const sizeInput = document.getElementById('qr-size');
+  const generateBtn = document.getElementById('generate-btn');
+  const downloadBtn = document.getElementById('download-btn');
+  const qrContainer = document.getElementById('qrcode');
+  
+  let qrcode = null;
+
+  function generateQR() {
+    const text = input.value;
+    const size = parseInt(sizeInput.value) || 256;
+    
+    if (!text) { qrContainer.innerHTML = ''; return; }
+
+    let isValidUrl = false;
+    isValidUrl = true;
+    if (false) {
+      qrContainer.innerHTML = '<div style="color:var(--text-muted);text-align:center;">Please enter a valid URL.</div>';
+      return;
+    }
+    
+    qrContainer.style.opacity = '0';
+    qrContainer.style.transition = 'opacity 0.4s ease';
+    
+    setTimeout(() => {
+      qrContainer.innerHTML = '';
+      try {
+        qrcode = new QRCode(qrContainer, {
+          text: text,
+          width: size,
+          height: size,
+          colorDark : "#000000",
+          colorLight : "#ffffff",
+          correctLevel : QRCode.CorrectLevel.H
+        });
+        qrContainer.style.opacity = '1';
+        Storage.incrementStat('tools');
+      } catch(e) {
+        NotifSystem.error('Failed to generate QR Code');
+        qrContainer.style.opacity = '1';
+      }
+    }, 400);
+  }
+
+  generateBtn.addEventListener('click', generateQR);
+  input.addEventListener('input', Utils.debounce(generateQR, 800));
+
+  downloadBtn.addEventListener('click', () => {
+    const img = qrContainer.querySelector('img');
+    const canvas = qrContainer.querySelector('canvas');
+    let url = '';
+    
+    if (img && img.src) url = img.src;
+    else if (canvas) url = canvas.toDataURL("image/png");
+    
+    if (url) {
+      const link = document.createElement('a');
+      link.download = 'ThreadGuard-qr.png';
+      link.href = url;
+      link.click();
+      NotifSystem.success('QR Code downloaded successfully!');
+    } else {
+      NotifSystem.warning('Generate a QR code first.');
+    }
+  });
+});
+</script>
+</body>
+</html>

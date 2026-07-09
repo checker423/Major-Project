@@ -1,0 +1,11 @@
+{
+  "notifications": [
+    {"id":"n1","type":"threat","title":"Phishing URL Detected","desc":"Suspicious URL 'login-paypal-secure.xyz' was flagged during scan.","time":"2 min ago","read":false},
+    {"id":"n2","type":"success","title":"Password Strength Check","desc":"Your generated password scored 98/100 on the strength meter.","time":"15 min ago","read":false},
+    {"id":"n3","type":"warning","title":"Weak Password Detected","desc":"URL scan found a common password pattern in form parameters.","time":"1 hr ago","read":true},
+    {"id":"n4","type":"info","title":"Hash Generated","desc":"SHA-256 hash generated successfully and copied to clipboard.","time":"3 hr ago","read":true},
+    {"id":"n5","type":"success","title":"QR Code Created","desc":"QR code for 'https://example.com' was generated successfully.","time":"Yesterday","read":true},
+    {"id":"n6","type":"threat","title":"High Risk Domain","desc":"Domain 'amaz0n-login.ru' contains suspicious TLD and typosquatting.","time":"Yesterday","read":true},
+    {"id":"n7","type":"info","title":"Base64 Decoded","desc":"Successfully decoded 1.2KB of Base64 encoded content.","time":"2 days ago","read":true}
+  ]
+}

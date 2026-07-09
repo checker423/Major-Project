@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <script src="../assets/js/auth.js"></script>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports — ThreadGuard</title>
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
+  <link rel="stylesheet" href="../assets/css/sidebar.css">
+  <link rel="stylesheet" href="../assets/css/navbar.css">
+  <link rel="stylesheet" href="../assets/css/cards.css">
+  <link rel="stylesheet" href="../assets/css/notifications.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+  <!-- jsPDF for PDF generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+<div class="app-wrapper">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-content">
+    <nav class="navbar" id="navbar"></nav>
+    <main class="page-content">
+      <div class="page-header-row page-header">
+        <div>
+          <h1><span class="header-icon">📋</span> Security Reports</h1>
+          <p>Real scan results and security events — not system messages.</p>
+        </div>
+        <div class="page-header-actions">
+          <button class="btn btn-primary btn-sm" id="download-pdf-btn">⬇️ Download PDF</button>
+          <button class="btn btn-ghost btn-sm" id="clear-old-btn">🗑 Clear All Reports</button>
+        </div>
+      </div>
+
+      <div class="card mb-24" style="background:var(--bg-glass);backdrop-filter:blur(10px);border:1px solid rgba(0,212,255,0.1)">
+        <div class="card-header" style="border-bottom:1px solid rgba(255,255,255,0.05)"><span class="card-title">📊 Activity Overview</span></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px;padding-top:16px" id="reports-overview"></div>
+      </div>
+
+      <div class="filter-tabs">
+        <button class="filter-tab active" data-filter="all">All</button>
+        <button class="filter-tab" data-filter="threat">🚨 Threats</button>
+        <button class="filter-tab" data-filter="warning">⚠️ Suspicious</button>
+        <button class="filter-tab" data-filter="success">✅ Safe Scans</button>
+      </div>
+
+      <div class="notif-list" id="notif-list"></div>
+    </main>
+  </div>
+</div>
+<div id="toast-container"></div>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/storage.js"></script>
+<script src="../assets/js/theme.js"></script>
+<script src="../assets/js/notifications.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  let currentFilter = 'all';
+  const icons = { threat: '🚨', success: '✅', warning: '⚠️', info: 'ℹ️' };
+
+  function loadReports() {
+    let reports = Storage.getNotifications();
+    if (currentFilter !== 'all') reports = reports.filter(n => n.type === currentFilter);
+    const el = document.getElementById('notif-list');
+    if (!reports.length) {
+      el.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📋</div><h3>No reports yet</h3><p>Scan a URL to see real security reports here.</p></div>';
+      return;
+    }
+    el.innerHTML = reports.map(n => `
+      <div class="notif-item ${n.type} ${n.read ? '' : 'unread'} animate-fadeInUp">
+        <div class="notif-icon-wrap">${icons[n.type] || 'ℹ️'}</div>
+        <div class="notif-content">
+          <div class="notif-title">${Utils.escapeHtml(n.title || n.type)}</div>
+          <div class="notif-desc">${Utils.escapeHtml(n.desc || '')}</div>
+          <div class="notif-meta"><span class="notif-time">${Utils.timeAgo(n.timestamp)}</span></div>
+        </div>
+      </div>`).join('');
+    Storage.markAllRead();
+    NotifSystem.updateBadge();
+  }
+
+  document.querySelectorAll('.filter-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      currentFilter = tab.dataset.filter;
+      loadReports();
+    });
+  });
+
+  // ===== PDF DOWNLOAD =====
+  document.getElementById('download-pdf-btn')?.addEventListener('click', () => {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const reports = Storage.getNotifications();
+    const stats = Storage.getStats();
+    const now = new Date().toLocaleString('en-IN');
+
+    const pageW = doc.internal.pageSize.getWidth();
+    const pageH = doc.internal.pageSize.getHeight();
+    const BG       = [6, 8, 16];       // #060810 deepest dark
+    const BG2      = [10, 14, 28];     // slightly lighter dark
+    const BG3      = [15, 20, 40];     // card dark
+    const CYAN     = [0, 212, 255];    // #00d4ff
+    const GREEN    = [0, 255, 65];     // #00ff41
+    const RED      = [255, 71, 87];
+    const YELLOW   = [255, 215, 0];
+    const MUTED    = [100, 116, 139];
+    const LIGHT    = [200, 210, 230];
+
+    // Helper: fill full dark page background
+    function fillPageBg() {
+      doc.setFillColor(...BG);
+      doc.rect(0, 0, pageW, pageH, 'F');
+      // Subtle side accent bar left
+      doc.setFillColor(0, 255, 65, 0.3);
+      doc.setFillColor(0, 80, 30);
+      doc.rect(0, 0, 3, pageH, 'F');
+    }
+
+    // ── Page 1 background ──
+    fillPageBg();
+    let y = 0;
+
+    // ── TOP HEADER BAND ──
+    doc.setFillColor(...BG3);
+    doc.rect(0, 0, pageW, 48, 'F');
+    // Green left accent on header
+    doc.setFillColor(...GREEN);
+    doc.rect(0, 0, 4, 48, 'F');
+
+    // Shield emoji substitute - draw a shield shape
+    doc.setFillColor(...GREEN);
+    doc.roundedRect(10, 8, 16, 16, 2, 2, 'F');
+    doc.setFontSize(7);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(...BG);
+    doc.text('CS', 18, 18.5, { align: 'center' });
+
+    // App name
+    doc.setFontSize(20);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(...GREEN);
+    doc.text('ThreadGuard', 30, 17);
+
+    // Tagline
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(...CYAN);
+    doc.text('// Advanced Real-Time Security Analysis Suite', 30, 24);
+
+    // Report title
+    doc.setFontSize(11);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(...LIGHT);
+    doc.text('SECURITY REPORT', 30, 33);
+
+    // Generated date on right
+    doc.setFontSize(7.5);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(...MUTED);
+    doc.text(`Generated: ${now}`, pageW - 12, 24, { align: 'right' });
+    doc.text(`Total Entries: ${reports.length}`, pageW - 12, 31, { align: 'right' });
+
+    // Horizontal divider line (cyan glow)
+    doc.setDrawColor(...CYAN);
+    doc.setLineWidth(0.4);
+    doc.line(10, 43, pageW - 10, 43);
+    y = 54;
+
+    // ── STATS SUMMARY CARDS ──
+    const colW = (pageW - 20) / 4;
+    const summaryItems = [
+      { label: 'Total Scans', val: stats.scans || 0,                             color: CYAN,   bg: [0, 30, 50]   },
+      { label: 'Threats',     val: reports.filter(n=>n.type==='threat').length,   color: RED,    bg: [40, 8, 12]   },
+      { label: 'Suspicious',  val: reports.filter(n=>n.type==='warning').length,  color: YELLOW, bg: [40, 35, 0]   },
+      { label: 'Safe URLs',   val: reports.filter(n=>n.type==='success').length,  color: GREEN,  bg: [0, 35, 12]   },
+    ];
+
+    summaryItems.forEach((item, i) => {
+      const x = 10 + i * colW;
+      // Card bg
+      doc.setFillColor(...item.bg);
+      doc.roundedRect(x, y, colW - 2, 28, 2, 2, 'F');
+      // Top color bar
+      doc.setFillColor(...item.color);
+      doc.roundedRect(x, y, colW - 2, 3, 1, 1, 'F');
+      // Value
+      doc.setFontSize(18);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...item.color);
+      doc.text(String(item.val), x + (colW - 2) / 2, y + 16, { align: 'center' });
+      // Label
+      doc.setFontSize(7);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(...MUTED);
+      doc.text(item.label, x + (colW - 2) / 2, y + 23, { align: 'center' });
+    });
+    y += 36;
+
+    // ── SECTION HEADER: Scan Reports ──
+    doc.setFillColor(...BG3);
+    doc.roundedRect(10, y, pageW - 20, 10, 2, 2, 'F');
+    doc.setFillColor(...CYAN);
+    doc.roundedRect(10, y, 3, 10, 1, 1, 'F');
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(...CYAN);
+    doc.text('SCAN REPORTS', 16, y + 6.5);
+    doc.setFontSize(7.5);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(...MUTED);
+    doc.text(`${reports.length} entries`, pageW - 13, y + 6.5, { align: 'right' });
+    y += 14;
+
+    if (!reports.length) {
+      doc.setFontSize(10);
+      doc.setTextColor(...MUTED);
+      doc.text('No scan reports found. Scan a URL first.', pageW / 2, y + 10, { align: 'center' });
+    }
+
+    const typeColors  = { threat: RED, warning: YELLOW, success: GREEN, info: CYAN };
+    const typeLabels  = { threat: 'THREAT', warning: 'SUSPICIOUS', success: 'SAFE', info: 'INFO' };
+    const typeBgColors = {
+      threat:  [35, 5, 8],
+      warning: [35, 28, 0],
+      success: [0, 28, 10],
+      info:    [0, 20, 35],
+    };
+
+    reports.forEach((n, idx) => {
+      if (y > 265) {
+        // ── New page ──
+        doc.addPage();
+        fillPageBg();
+        // Continuation header
+        doc.setFillColor(...BG3);
+        doc.rect(0, 0, pageW, 14, 'F');
+        doc.setFillColor(...GREEN);
+        doc.rect(0, 0, 4, 14, 'F');
+        doc.setFontSize(8);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(...GREEN);
+        doc.text('ThreadGuard', 8, 9);
+        doc.setTextColor(...MUTED);
+        doc.setFont('helvetica', 'normal');
+        doc.text('Security Report — continued', 38, 9);
+        doc.setDrawColor(...CYAN);
+        doc.setLineWidth(0.3);
+        doc.line(0, 14, pageW, 14);
+        y = 20;
+      }
+
+      const rowH = 20;
+      const bg = typeBgColors[n.type] || [15, 20, 40];
+
+      // Row bg
+      doc.setFillColor(...bg);
+      doc.roundedRect(10, y, pageW - 20, rowH, 2, 2, 'F');
+
+      // Left accent border
+      const accent = typeColors[n.type] || CYAN;
+      doc.setFillColor(...accent);
+      doc.roundedRect(10, y, 3, rowH, 1, 1, 'F');
+
+      // Badge pill
+      doc.setFillColor(...accent);
+      doc.roundedRect(16, y + 5.5, 24, 7, 2, 2, 'F');
+      doc.setFontSize(6.5);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...BG);
+      doc.text(typeLabels[n.type] || 'INFO', 28, y + 10.5, { align: 'center' });
+
+      // Title
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...LIGHT);
+      const title = (n.title || '').replace(/[^\x00-\x7E]/g, '').trim() || n.type.toUpperCase();
+      doc.text(title, 43, y + 9);
+
+      // Description
+      doc.setFontSize(7.5);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(...MUTED);
+      const desc = (n.desc || '').replace(/[^\x00-\x7E]/g, '').trim();
+      if (desc) {
+        const truncated = desc.length > 65 ? desc.substring(0, 65) + '...' : desc;
+        doc.text(truncated, 43, y + 15.5);
+      }
+
+      // Timestamp (right)
+      const timeStr = new Date(n.timestamp).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' });
+      doc.setFontSize(6.5);
+      doc.setTextColor(70, 85, 110);
+      doc.text(timeStr, pageW - 13, y + 9, { align: 'right' });
+
+      // Separator line
+      doc.setDrawColor(20, 28, 55);
+      doc.setLineWidth(0.2);
+      doc.line(10, y + rowH, pageW - 10, y + rowH);
+
+      y += rowH + 2;
+    });
+
+    // ── FOOTER on every page ──
+    const totalPages = doc.internal.getNumberOfPages();
+    for (let p = 1; p <= totalPages; p++) {
+      doc.setPage(p);
+      // Footer band
+      doc.setFillColor(...BG3);
+      doc.rect(0, pageH - 12, pageW, 12, 'F');
+      doc.setFillColor(...GREEN);
+      doc.rect(0, pageH - 12, pageW, 1, 'F');
+      doc.setFontSize(7);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(...MUTED);
+      doc.text('ThreadGuard Security Suite  //  Confidential Report  //  Do not distribute', 10, pageH - 5);
+      doc.setTextColor(...GREEN);
+      doc.text(`${p} / ${totalPages}`, pageW - 10, pageH - 5, { align: 'right' });
+    }
+
+    const filename = `ThreadGuard_Report_${new Date().toISOString().slice(0,10)}.pdf`;
+    doc.save(filename);
+    NotifSystem.success('PDF downloaded! Check your downloads folder.');
+  });
+
+
+  document.getElementById('clear-old-btn')?.addEventListener('click', () => {
+    if (confirm('Clear all security reports and reset stats? This cannot be undone.')) {
+      Storage.remove('notifications');
+      // Reset all stats to 0
+      Storage.set('stats', { scans: 0, threats: 0, tools: 0, reports: 0 });
+      // Also clear scan history
+      Storage.clearScanHistory();
+      NotifSystem.updateBadge();
+      loadReports();
+      refreshOverview();
+    }
+  });
+
+  function refreshOverview() {
+    const stats = Storage.getStats();
+    const allReports = Storage.getNotifications();
+    const threatCount = allReports.filter(n => n.type === 'threat').length;
+    const safeCount = allReports.filter(n => n.type === 'success').length;
+    const warnCount = allReports.filter(n => n.type === 'warning').length;
+    document.getElementById('reports-overview').innerHTML = `
+      <div style="text-align:center;padding:16px;background:rgba(255,255,255,0.02);border-radius:12px">
+        <div style="font-size:2rem;margin-bottom:8px">🔍</div>
+        <div style="font-size:1.5rem;font-weight:700;color:var(--text-primary)">${stats.scans || 0}</div>
+        <div style="font-size:0.85rem;color:var(--text-muted)">Total Scans</div>
+      </div>
+      <div style="text-align:center;padding:16px;background:rgba(255,71,87,0.05);border-radius:12px;border:1px solid rgba(255,71,87,0.1)">
+        <div style="font-size:2rem;margin-bottom:8px">🚨</div>
+        <div style="font-size:1.5rem;font-weight:700;color:var(--accent-red)">${threatCount}</div>
+        <div style="font-size:0.85rem;color:var(--accent-red)">Threats Detected</div>
+      </div>
+      <div style="text-align:center;padding:16px;background:rgba(255,215,0,0.05);border-radius:12px;border:1px solid rgba(255,215,0,0.1)">
+        <div style="font-size:2rem;margin-bottom:8px">⚠️</div>
+        <div style="font-size:1.5rem;font-weight:700;color:#ffd700">${warnCount}</div>
+        <div style="font-size:0.85rem;color:#ffd700">Suspicious URLs</div>
+      </div>
+      <div style="text-align:center;padding:16px;background:rgba(0,255,65,0.05);border-radius:12px;border:1px solid rgba(0,255,65,0.1)">
+        <div style="font-size:2rem;margin-bottom:8px">✅</div>
+        <div style="font-size:1.5rem;font-weight:700;color:var(--accent-green)">${safeCount}</div>
+        <div style="font-size:0.85rem;color:var(--accent-green)">Safe URLs</div>
+      </div>
+    `;
+  }
+
+  loadReports();
+  refreshOverview();
+});
+</script>
+</body>
+</html>

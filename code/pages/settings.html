@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <script src="../assets/js/auth.js"></script>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — ThreadGuard</title>
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
+  <link rel="stylesheet" href="../assets/css/sidebar.css">
+  <link rel="stylesheet" href="../assets/css/navbar.css">
+  <link rel="stylesheet" href="../assets/css/cards.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+<div class="app-wrapper">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-content">
+    <nav class="navbar" id="navbar"></nav>
+    <main class="page-content">
+      <div class="page-header-row page-header">
+        <div><h1><span class="header-icon">⚙️</span> Settings</h1><p>Customize your ThreadGuard experience.</p></div>
+        <div class="page-header-actions">
+          <button class="btn btn-primary" id="save-settings-btn">💾 Save Settings</button>
+          <button class="btn btn-ghost" id="reset-settings-btn">↺ Reset Defaults</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <!-- Appearance -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">🎨 Appearance</span></div>
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="form-group">
+              <label class="form-label">Theme</label>
+              <div class="theme-toggle" style="align-self:flex-start">
+                <button class="theme-btn active" data-theme="dark" onclick="Theme.apply('dark');updateThemeBtns('dark')">🌙 Dark</button>
+                <button class="theme-btn" data-theme="light" onclick="Theme.apply('light');updateThemeBtns('light')">☀️ Light</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Notifications -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">🔔 Notifications</span></div>
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="form-group">
+              <label class="form-label">Toast Notifications</label>
+              <label class="form-check">
+                <input type="checkbox" id="setting-notifs" checked>
+                <span>Show toast notifications for tool actions</span>
+              </label>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Threat Alerts</label>
+              <label class="form-check">
+                <input type="checkbox" id="setting-sounds" checked>
+                <span>Show threat alerts when scanning dangerous URLs</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scanner -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">🔍 Scanner</span></div>
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="form-group">
+              <label class="form-label">Save Scan History</label>
+              <label class="form-check">
+                <input type="checkbox" id="setting-history" checked>
+                <span>Save scanned URLs to history</span>
+              </label>
+            </div>
+            <div class="form-group">
+              <label class="form-label">History Limit</label>
+              <select class="form-control" id="setting-history-limit">
+                <option value="20">20 entries</option>
+                <option value="50" selected>50 entries</option>
+                <option value="100">100 entries</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Toolkit -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">🔧 Toolkit</span></div>
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="form-group">
+              <label class="form-label">Default Hash Algorithm</label>
+              <select class="form-control" id="setting-hash">
+                <option>MD5</option>
+                <option selected>SHA-256</option>
+                <option>SHA-512</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Default Password Length: <span id="pwd-len-val">16</span></label>
+              <input type="range" min="8" max="64" value="16" id="setting-pwdlen" oninput="document.getElementById('pwd-len-val').textContent=this.value">
+            </div>
+          </div>
+        </div>
+      </div>
+
+        <!-- Security Passkey -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">🔐 Security Passkey</span></div>
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="form-group">
+              <label class="form-label">Passkey (Used to unlock ThreadGuard)</label>
+              <div class="input-wrapper">
+                <input type="password" class="form-control" id="setting-passkey" placeholder="Enter new passkey" autocomplete="off">
+                <button type="button" class="btn btn-ghost input-action" id="passkey-setting-toggle" style="border:none;background:none;padding:5px;cursor:pointer">👁️</button>
+              </div>
+              <small style="color:var(--text-muted);font-size:0.75rem;font-family:var(--font-mono)">At least 4 characters. Default is 1234.</small>
+            </div>
+          </div>
+        </div>
+
+      <!-- Danger zone -->
+      <div class="card" style="margin-top:20px;border-color:rgba(255,71,87,0.2)">
+        <div class="card-header"><span class="card-title" style="color:var(--accent-red)">⚠️ Danger Zone</span></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+          <div>
+            <div style="font-weight:600;margin-bottom:4px">Clear All Data</div>
+            <div style="font-size:0.82rem;color:var(--text-muted)">Permanently delete scan history, notifications, and saved settings.</div>
+          </div>
+          <button class="btn btn-danger" id="clear-all-btn">🗑 Clear All Data</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<div id="toast-container"></div>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/storage.js"></script>
+<script src="../assets/js/theme.js"></script>
+<script src="../assets/js/notifications.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const s = Storage.getSettings();
+
+  document.getElementById('setting-notifs').checked = s.notifications !== false;
+  document.getElementById('setting-sounds').checked = s.sounds !== false;
+  document.getElementById('setting-history').checked = s.scanHistory !== false;
+  document.getElementById('setting-pwdlen').value = s.passwordDefaultLength || 16;
+  document.getElementById('pwd-len-val').textContent = s.passwordDefaultLength || 16;
+
+  // Passkey init
+  const passkeyInput = document.getElementById('setting-passkey');
+  if (passkeyInput) passkeyInput.value = Auth.getPasskey();
+
+  const passkeyToggle = document.getElementById('passkey-setting-toggle');
+  if (passkeyToggle && passkeyInput) {
+    passkeyToggle.addEventListener('click', () => {
+      if (passkeyInput.type === 'password') {
+        passkeyInput.type = 'text';
+        passkeyToggle.textContent = '👁️‍🗨️';
+      } else {
+        passkeyInput.type = 'password';
+        passkeyToggle.textContent = '👁️';
+      }
+    });
+  }
+
+  function updateThemeBtns(t) {
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.toggle('active', b.dataset.theme === t));
+  }
+  window.updateThemeBtns = updateThemeBtns;
+  updateThemeBtns(s.theme || 'dark');
+
+  document.getElementById('save-settings-btn').addEventListener('click', () => {
+    const newSettings = {
+      theme: document.documentElement.getAttribute('data-theme'),
+
+      notifications: document.getElementById('setting-notifs').checked,
+      sounds: document.getElementById('setting-sounds').checked,
+      scanHistory: document.getElementById('setting-history').checked,
+      defaultHashAlgorithm: document.getElementById('setting-hash').value,
+      passwordDefaultLength: parseInt(document.getElementById('setting-pwdlen').value),
+    };
+    Storage.saveSettings(newSettings);
+
+    // Save passkey
+    if (passkeyInput) {
+      try {
+        Auth.setPasskey(passkeyInput.value);
+        NotifSystem.success('Settings saved successfully!');
+      } catch (err) {
+        NotifSystem.error(err.message || 'Failed to save passkey');
+      }
+    } else {
+      NotifSystem.success('Settings saved successfully!');
+    }
+  });
+
+  document.getElementById('reset-settings-btn').addEventListener('click', () => {
+    Storage.remove('settings');
+    NotifSystem.info('Settings reset to defaults. Reload to apply.');
+    setTimeout(() => location.reload(), 1500);
+  });
+
+  document.getElementById('clear-all-btn').addEventListener('click', () => {
+    if (confirm('Are you sure? This will delete all scan history, notifications, and settings.')) {
+      Storage.clear();
+      NotifSystem.success('All data cleared.');
+      setTimeout(() => location.reload(), 1500);
+    }
+  });
+});
+</script>
+</body>
+</html>

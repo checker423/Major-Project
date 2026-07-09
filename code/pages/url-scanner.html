@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <script src="../assets/js/auth.js"></script>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URL Scanner — ThreadGuard</title>
+  <meta name="description" content="Scan any URL for phishing, malware, and suspicious patterns.">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
+  <link rel="stylesheet" href="../assets/css/sidebar.css">
+  <link rel="stylesheet" href="../assets/css/navbar.css">
+  <link rel="stylesheet" href="../assets/css/cards.css">
+  <link rel="stylesheet" href="../assets/css/scanner.css">
+  <link rel="stylesheet" href="../assets/css/notifications.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+<div class="app-wrapper">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-content">
+    <nav class="navbar" id="navbar"></nav>
+    <main class="page-content">
+      <div class="page-header">
+        <h1><span class="header-icon">🔍</span> URL Scanner</h1>
+        <p>Analyze URLs for phishing, malware, and suspicious content patterns.</p>
+      </div>
+
+      <!-- Initial scan input -->
+      <div class="card mb-24" id="scan-initial">
+        <div class="scanner-hero">
+          <div class="scanner-icon">🔍</div>
+          <h2 style="margin-bottom:8px">Scan a URL for Threats</h2>
+          <p style="margin-bottom:24px;max-width:480px">Enter any URL below to check for phishing patterns, suspicious keywords, insecure connections, and more.</p>
+          <div class="scanner-input-wrap w-full" style="max-width:680px">
+            <input type="url" id="scan-url" class="form-control" placeholder="https://example.com or paste any suspicious URL..." autocomplete="off">
+            <button class="btn btn-primary" id="scan-btn">🔍 Scan Now</button>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;justify-content:center">
+            <button class="btn btn-ghost btn-sm" onclick="document.getElementById('scan-url').value='https://paypal-login-secure-verify.xyz/account'">Try Demo (Phishing)</button>
+            <button class="btn btn-ghost btn-sm" onclick="document.getElementById('scan-url').value='https://google.com'">Try Demo (Safe)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress -->
+      <div class="card mb-24 hidden" id="scan-progress">
+        <div class="scan-progress-wrap">
+          <div class="scan-radar"><div class="scan-radar-center"></div></div>
+          <h3>Scanning URL...</h3>
+          <div class="scan-steps">
+            <div class="scan-step active"><span class="scan-step-icon">⏳</span>Resolving domain</div>
+            <div class="scan-step"><span class="scan-step-icon">⬜</span>Checking HTTPS</div>
+            <div class="scan-step"><span class="scan-step-icon">⬜</span>Analyzing keywords</div>
+            <div class="scan-step"><span class="scan-step-icon">⬜</span>Calculating risk score</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div id="scan-results" class="hidden mb-24">
+        <div class="scan-result-header" id="result-header">
+          <div class="scan-result-icon" id="result-icon">✅</div>
+          <div>
+            <div class="scan-result-verdict" id="result-verdict">Safe URL</div>
+            <div class="scan-result-url" id="result-url"></div>
+          </div>
+          <div style="margin-left:auto;text-align:center">
+            <div style="font-size:2.5rem;font-weight:800;font-family:var(--font-mono)" id="result-score">100</div>
+            <div style="font-size:0.75rem;color:var(--text-muted)">Risk Score</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Security Checks</span></div>
+            <div class="scan-checks" id="result-checks"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Risk Flags</span></div>
+            <div class="scan-checks" id="result-flags"></div>
+          </div>
+        </div>
+        <button class="btn btn-secondary" id="scan-new-btn">← Scan Another URL</button>
+      </div>
+
+      <!-- History -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📋 Scan History</span>
+          <button class="btn btn-ghost btn-sm" id="clear-history-btn">Clear All</button>
+        </div>
+        <div id="scan-history-list">
+          <div class="empty-state">
+            <div class="empty-state-icon">📋</div>
+            <h3>No scan history</h3>
+            <p>Scanned URLs will appear here.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<div id="toast-container"></div>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/storage.js"></script>
+<script src="../assets/js/theme.js"></script>
+<script src="../assets/js/notifications.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/scanner.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>document.addEventListener('DOMContentLoaded', () => Scanner.init());</script>
+</body>
+</html>

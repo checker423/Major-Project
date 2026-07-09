@@ -1,0 +1,137 @@
+/* Toolkit page */
+.toolkit-category { margin-bottom: 32px; }
+.toolkit-category-header {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 16px; padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-color);
+}
+.toolkit-category-icon {
+  width: 32px; height: 32px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center; font-size: 1rem;
+}
+.toolkit-category-title { font-size: 1rem; font-weight: 600; color: var(--text-primary); }
+.toolkit-category-count { font-size: 0.75rem; color: var(--text-muted); margin-left: auto; }
+
+/* Tool page layout */
+.tool-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.tool-layout.single { grid-template-columns: 1fr; max-width: 700px; }
+
+/* Password strength */
+.strength-meter {
+  height: 8px; border-radius: var(--radius-full);
+  background: var(--border-color); overflow: hidden;
+  margin: 12px 0;
+}
+.strength-fill {
+  height: 100%; border-radius: var(--radius-full);
+  transition: width 0.5s ease, background 0.5s ease;
+}
+.strength-fill.very-weak { background: #ff4757; width: 15%; }
+.strength-fill.weak { background: #ff6b35; width: 30%; }
+.strength-fill.fair { background: var(--accent-yellow); width: 55%; }
+.strength-fill.strong { background: #06ffa5; width: 75%; }
+.strength-fill.very-strong { background: var(--accent-green); width: 100%; }
+
+.strength-label {
+  font-size: 0.8rem; font-weight: 600;
+  text-align: right;
+}
+.strength-checks { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.check-item {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.82rem; color: var(--text-muted);
+  transition: var(--transition-fast);
+}
+.check-item.pass { color: var(--accent-green); }
+.check-item.fail { color: var(--text-muted); }
+.check-icon { font-size: 0.75rem; width: 16px; }
+
+.crack-time {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  margin-top: 12px; font-size: 0.85rem;
+}
+.crack-time-icon { font-size: 1rem; }
+.crack-time-val { font-family: var(--font-mono); color: var(--accent-blue); font-weight: 600; }
+
+/* Hash output */
+.hash-output {
+  background: var(--bg-input); border: 1px solid var(--border-color);
+  border-radius: var(--radius-md); padding: 14px 16px;
+  font-family: var(--font-mono); font-size: 0.82rem;
+  color: var(--accent-green); word-break: break-all;
+  line-height: 1.6; min-height: 60px;
+  transition: var(--transition);
+}
+.hash-output:empty::before { content: 'Hash will appear here...'; color: var(--text-muted); font-family: var(--font-main); }
+
+/* Output box */
+.output-box {
+  background: var(--bg-input); border: 1px solid var(--border-color);
+  border-radius: var(--radius-md); padding: 14px 16px;
+  font-family: var(--font-mono); font-size: 0.85rem;
+  color: var(--text-primary); word-break: break-all;
+  line-height: 1.6; min-height: 100px;
+  white-space: pre-wrap;
+}
+
+/* QR code output */
+#qrcode {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+}
+#qrcode canvas, #qrcode img {
+  border-radius: var(--radius-sm);
+  max-width: 100%;
+  height: auto !important;
+}
+
+/* Token display */
+.token-display {
+  display: flex; align-items: stretch; gap: 0;
+  border: 1px solid var(--border-color); border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.token-value {
+  flex: 1; padding: 12px 16px;
+  font-family: var(--font-mono); font-size: 0.82rem;
+  color: var(--accent-blue); background: var(--bg-input);
+  word-break: break-all; line-height: 1.5;
+}
+.token-copy {
+  padding: 12px 16px;
+  background: rgba(0,212,255,0.08);
+  border-left: 1px solid var(--border-color);
+  color: var(--accent-blue); cursor: pointer;
+  font-size: 0.85rem;
+  display: flex; align-items: center; gap: 6px;
+  transition: var(--transition-fast); border: none;
+  font-family: var(--font-main);
+}
+.token-copy:hover { background: rgba(0,212,255,0.15); }
+
+/* Algorithm tabs */
+.algo-tabs {
+  display: flex; gap: 6px;
+  background: var(--bg-input); border: 1px solid var(--border-color);
+  border-radius: var(--radius-md); padding: 4px;
+  flex-wrap: wrap;
+}
+.algo-tab {
+  flex: 1; padding: 8px 12px; border-radius: var(--radius-sm);
+  background: none; border: none; color: var(--text-muted);
+  font-size: 0.82rem; font-weight: 500; cursor: pointer;
+  transition: var(--transition-fast); white-space: nowrap;
+  font-family: var(--font-mono);
+}
+.algo-tab.active { background: var(--accent-green); color: #060810; }

@@ -1,0 +1,13 @@
+{
+  "theme": "dark",
+  "notifications": true,
+  "sounds": true,
+  "autoScan": false,
+  "scanHistory": true,
+  "scanHistoryLimit": 50,
+  "defaultHashAlgorithm": "SHA-256",
+  "passwordMinLength": 12,
+  "passwordDefaultLength": 16,
+  "language": "en",
+  "sidebarCollapsed": false
+}

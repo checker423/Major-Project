@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Security Access — ThreadGuard</title>
+  <link rel="stylesheet" href="assets/css/variables.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/animations.css">
+  
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-deep);
+      font-family: var(--font-main);
+      overflow: hidden;
+      position: relative;
+    }
+
+    #matrix-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      opacity: 0.15;
+    }
+
+    .auth-container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 420px;
+      padding: 20px;
+      box-sizing: border-box;
+      animation: scaleIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .auth-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow-card);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    /* Scan line effect */
+    .auth-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-green), transparent);
+      animation: scanLine 3s linear infinite;
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .auth-header {
+      margin-bottom: 24px;
+    }
+
+    .auth-logo {
+      font-size: 3rem;
+      margin-bottom: 12px;
+      display: inline-block;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    .auth-title {
+      font-family: var(--font-main);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .auth-subtitle {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .passkey-input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .passkey-input {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      letter-spacing: 0.2em;
+      text-align: center;
+      padding: 14px 48px 14px 16px;
+      border: 1px solid var(--border-color);
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      width: 100%;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .passkey-input:focus {
+      border-color: var(--accent-green);
+      box-shadow: 0 0 15px rgba(0, 255, 65, 0.2);
+    }
+
+    .passkey-toggle {
+      position: absolute;
+      right: 16px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+      transition: color 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .passkey-toggle:hover {
+      color: var(--accent-green);
+    }
+
+    /* Keypad Grid */
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .keypad-btn {
+      background: var(--bg-glass);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 1.2rem;
+      font-weight: 600;
+      padding: 14px 0;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .keypad-btn:hover {
+      background: var(--bg-glass-hover);
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+      box-shadow: 0 0 10px rgba(0, 255, 65, 0.1);
+    }
+
+    .keypad-btn:active {
+      transform: scale(0.95);
+    }
+
+    .keypad-btn.action-btn {
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .keypad-btn.action-btn.clear {
+      color: var(--accent-red);
+    }
+    .keypad-btn.action-btn.clear:hover {
+      border-color: var(--accent-red);
+      background: rgba(255, 71, 87, 0.05);
+      box-shadow: 0 0 10px rgba(255, 71, 87, 0.1);
+    }
+
+    .keypad-btn.action-btn.enter {
+      color: var(--accent-green);
+    }
+    .keypad-btn.action-btn.enter:hover {
+      background: rgba(0, 255, 65, 0.05);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-radius: var(--radius-md);
+      margin-top: 10px;
+    }
+
+    .hint-text {
+      margin-top: 18px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .hint-highlight {
+      color: var(--accent-green);
+      font-weight: bold;
+    }
+
+    /* Auth States styling */
+    .auth-card.success-state {
+      border-color: var(--accent-green);
+      box-shadow: 0 0 30px rgba(0, 255, 65, 0.4);
+    }
+
+    .auth-card.error-state {
+      border-color: var(--accent-red);
+      box-shadow: 0 0 30px rgba(255, 71, 87, 0.4);
+      animation: shake 0.5s ease-in-out;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      15%, 45%, 75% { transform: translateX(-8px); }
+      30%, 60%, 90% { transform: translateX(8px); }
+    }
+
+    .status-msg {
+      font-size: 0.85rem;
+      font-family: var(--font-mono);
+      min-height: 18px;
+      margin-top: -6px;
+      transition: color 0.3s ease;
+    }
+
+    .status-msg.success {
+      color: var(--accent-green);
+    }
+
+    .status-msg.error {
+      color: var(--accent-red);
+    }
+
+    @keyframes scanLine {
+      0% { top: 0; }
+      100% { top: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="matrix-canvas"></canvas>
+
+  <div class="auth-container">
+    <div class="auth-card" id="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo">🔐</div>
+        <h1 class="auth-title">ThreadGuard</h1>
+        <p class="auth-subtitle">System Access Required</p>
+      </div>
+
+      <div class="auth-form">
+        <div class="passkey-input-wrapper">
+          <input type="password" 
+                 id="passkey-input" 
+                 class="passkey-input" 
+                 placeholder="••••" 
+                 autocomplete="off"
+                 maxlength="16"
+                 autofocus>
+          <button type="button" class="passkey-toggle" id="passkey-toggle" title="Toggle Visibility">👁️</button>
+        </div>
+
+        <div class="status-msg" id="status-msg"></div>
+
+        <div class="keypad-grid">
+          <button type="button" class="keypad-btn num-btn" data-val="1">1</button>
+          <button type="button" class="keypad-btn num-btn" data-val="2">2</button>
+          <button type="button" class="keypad-btn num-btn" data-val="3">3</button>
+          <button type="button" class="keypad-btn num-btn" data-val="4">4</button>
+          <button type="button" class="keypad-btn num-btn" data-val="5">5</button>
+          <button type="button" class="keypad-btn num-btn" data-val="6">6</button>
+          <button type="button" class="keypad-btn num-btn" data-val="7">7</button>
+          <button type="button" class="keypad-btn num-btn" data-val="8">8</button>
+          <button type="button" class="keypad-btn num-btn" data-val="9">9</button>
+          <button type="button" class="keypad-btn action-btn clear" id="clear-btn">CLR</button>
+          <button type="button" class="keypad-btn num-btn" data-val="0">0</button>
+          <button type="button" class="keypad-btn action-btn enter" id="enter-btn">OK</button>
+        </div>
+
+        <button type="button" class="btn btn-primary submit-btn" id="unlock-btn">⚡ Access Dashboard</button>
+      </div>
+
+      <div class="hint-text">
+        Hint: Default passkey is <span class="hint-highlight">1234</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script>
+    // Web Audio Synthesizer for cool retro cyber sound effects
+    function playAudioTone(type) {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        const ctx = new AudioContextClass();
+        
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(800, ctx.currentTime);
+          gain.gain.setValueAtTime(0.04, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.06);
+        } else if (type === 'success') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+          osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.08); // E5
+          osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.16); // G5
+          osc.frequency.setValueAtTime(1046.50, ctx.currentTime + 0.24); // C6
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.45);
+        } else if (type === 'error') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(130, ctx.currentTime); // C3
+          osc.frequency.linearRampToValueAtTime(90, ctx.currentTime + 0.25);
+          gain.gain.setValueAtTime(0.12, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.3);
+        }
+      } catch (e) {
+        console.warn('Audio effects not allowed by browser permissions yet', e);
+      }
+    }
+
+    // Matrix Rain Effect
+    const canvas = document.getElementById('matrix-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    const chars = '0101010101010101ABCDEFGHIJKLMNOPQRSTUVWXYZ@#$%&'.split('');
+    const fontSize = 14;
+    const columns = Math.floor(canvas.width / fontSize) + 1;
+    const drops = Array(columns).fill(1);
+
+    function drawMatrix() {
+      ctx.fillStyle = 'rgba(6, 8, 16, 0.06)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#00ff41';
+      ctx.font = fontSize + 'px monospace';
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = chars[Math.floor(Math.random() * chars.length)];
+        const x = i * fontSize;
+        const y = drops[i] * fontSize;
+
+        ctx.fillText(text, x, y);
+
+        if (y > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+    setInterval(drawMatrix, 35);
+
+    // Auth Form Logic
+    const passkeyInput = document.getElementById('passkey-input');
+    const passkeyToggle = document.getElementById('passkey-toggle');
+    const authCard = document.getElementById('auth-card');
+    const statusMsg = document.getElementById('status-msg');
+    const unlockBtn = document.getElementById('unlock-btn');
+    const clearBtn = document.getElementById('clear-btn');
+    const enterBtn = document.getElementById('enter-btn');
+
+    // Toggle Input Visibility
+    passkeyToggle.addEventListener('click', () => {
+      playAudioTone('click');
+      if (passkeyInput.type === 'password') {
+        passkeyInput.type = 'text';
+        passkeyToggle.textContent = '👁️‍🗨️';
+      } else {
+        passkeyInput.type = 'password';
+        passkeyToggle.textContent = '👁️';
+      }
+      passkeyInput.focus();
+    });
+
+    // Handle Keypad clicks
+    document.querySelectorAll('.num-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        playAudioTone('click');
+        if (passkeyInput.value.length < 16) {
+          passkeyInput.value += btn.getAttribute('data-val');
+        }
+        passkeyInput.focus();
+      });
+    });
+
+    clearBtn.addEventListener('click', () => {
+      playAudioTone('click');
+      passkeyInput.value = '';
+      statusMsg.className = 'status-msg';
+      statusMsg.textContent = '';
+      passkeyInput.focus();
+    });
+
+    enterBtn.addEventListener('click', () => {
+      validatePasskey();
+    });
+
+    unlockBtn.addEventListener('click', () => {
+      validatePasskey();
+    });
+
+    // Enter key support in input
+    passkeyInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        validatePasskey();
+      } else if (e.key >= '0' && e.key <= '9') {
+        playAudioTone('click');
+      }
+    });
+
+    function validatePasskey() {
+      const enteredValue = passkeyInput.value;
+      const correctPasskey = Auth.getPasskey();
+
+      authCard.classList.remove('success-state', 'error-state');
+      statusMsg.className = 'status-msg';
+      statusMsg.textContent = '';
+
+      if (enteredValue === correctPasskey) {
+        // Success
+        playAudioTone('success');
+        authCard.classList.add('success-state');
+        statusMsg.classList.add('success');
+        statusMsg.textContent = 'ACCESS GRANTED. DECRYPTING DATA...';
+        passkeyInput.disabled = true;
+        document.querySelectorAll('.keypad-btn, .submit-btn, .passkey-toggle').forEach(el => el.disabled = true);
+        
+        // Save authorization
+        Auth.login();
+
+        // Redirect after a brief transition delay
+        setTimeout(() => {
+          window.location.href = './pages/dashboard.html';
+        }, 1200);
+
+      } else {
+        // Error
+        playAudioTone('error');
+        authCard.classList.add('error-state');
+        statusMsg.classList.add('error');
+        statusMsg.textContent = 'ACCESS DENIED. INVALID CREDENTIALS.';
+        passkeyInput.value = '';
+        passkeyInput.focus();
+
+        // Reset error state styling after animation completes
+        setTimeout(() => {
+          authCard.classList.remove('error-state');
+        }, 500);
+      }
+    }
+  </script>
+</body>
+</html>

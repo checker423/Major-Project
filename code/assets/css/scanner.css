@@ -1,0 +1,98 @@
+/* Scanner page */
+.scanner-hero {
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center; padding: 20px 0 32px;
+}
+.scanner-icon {
+  width: 80px; height: 80px;
+  background: radial-gradient(circle, rgba(0,255,65,0.15), transparent);
+  border: 2px solid rgba(0,255,65,0.3);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 2rem; margin-bottom: 16px;
+  animation: pulseSlow 3s ease-in-out infinite;
+}
+.scanner-input-wrap {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; max-width: 700px;
+}
+.scanner-input-wrap .form-control {
+  font-family: var(--font-mono);
+  border-radius: var(--radius-full); padding: 14px 24px;
+  font-size: 0.9rem;
+}
+.scanner-input-wrap .btn { border-radius: var(--radius-full); padding: 14px 28px; }
+
+/* Scan progress */
+.scan-progress-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  padding: 32px; text-align: center;
+}
+.scan-radar {
+  width: 120px; height: 120px;
+  border: 2px solid rgba(0,255,65,0.3);
+  border-radius: 50%; position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+.scan-radar::before {
+  content: '';
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 80%, rgba(0,255,65,0.4) 100%);
+  animation: radar 1.5s linear infinite;
+}
+.scan-radar-center {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--accent-green);
+  box-shadow: 0 0 20px var(--accent-green);
+}
+.scan-steps { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 400px; }
+.scan-step {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 0.85rem; color: var(--text-muted);
+  padding: 8px 12px; border-radius: var(--radius-sm);
+  background: var(--bg-glass);
+}
+.scan-step.done { color: var(--accent-green); }
+.scan-step.active { color: var(--text-primary); animation: pulse 1s ease-in-out infinite; }
+.scan-step-icon { font-size: 0.9rem; }
+
+/* Results */
+.scan-result-header {
+  display: flex; align-items: center; gap: 16px;
+  padding: 20px; border-radius: var(--radius-lg);
+  margin-bottom: 20px; border: 1px solid var(--border-color);
+}
+.scan-result-header.safe { background: rgba(0,255,65,0.05); border-color: rgba(0,255,65,0.3); }
+.scan-result-header.warning { background: rgba(255,215,0,0.05); border-color: rgba(255,215,0,0.3); }
+.scan-result-header.danger { background: rgba(255,71,87,0.05); border-color: rgba(255,71,87,0.3); }
+
+.scan-result-icon { font-size: 2.5rem; }
+.scan-result-verdict { font-size: 1.4rem; font-weight: 700; }
+.scan-result-url { font-family: var(--font-mono); font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; word-break: break-all; }
+
+.scan-checks { display: flex; flex-direction: column; gap: 8px; }
+.scan-check {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; border-radius: var(--radius-md);
+  background: var(--bg-glass); border: 1px solid var(--border-color);
+  font-size: 0.875rem;
+}
+.scan-check.pass { border-color: rgba(0,255,65,0.15); }
+.scan-check.fail { border-color: rgba(255,71,87,0.15); }
+.scan-check-icon { font-size: 1rem; flex-shrink: 0; }
+.scan-check-label { flex: 1; color: var(--text-primary); }
+.scan-check-val { color: var(--text-muted); font-family: var(--font-mono); font-size: 0.8rem; }
+
+/* History */
+.scan-history { display: flex; flex-direction: column; gap: 8px; }
+.history-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; border-radius: var(--radius-md);
+  background: var(--bg-glass); border: 1px solid var(--border-color);
+  cursor: pointer; transition: var(--transition-fast);
+}
+.history-item:hover { background: var(--bg-glass-hover); border-color: var(--border-green); }
+.history-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.history-url { flex: 1; font-size: 0.82rem; font-family: var(--font-mono); color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.history-verdict { font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-full); }
+.history-time { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
